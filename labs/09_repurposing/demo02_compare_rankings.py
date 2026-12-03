@@ -4,15 +4,18 @@ from pathlib import Path
 
 import pandas as pd
 
-from repurposing import DATA, KEY, load_inputs, rank_and_measure, write_rankings
+from repurposing import DATA, K, KEY, load_inputs, rank_and_measure, write_rankings
+from tracking import log_comparison
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=DATA)
     parser.add_argument("--out", type=Path, default=Path("outputs/demo02"))
+    parser.add_argument("--tracking-dir", type=Path, default=Path("mlruns"))
     args = parser.parse_args()
     pairs = load_inputs(args.data).pairs
+    train = pairs.loc[pairs.split.eq("train")]
     heldout = pairs.loc[pairs.split.eq("test")]
     scores = pd.read_csv(args.data / "reference_scores.csv")
     if set(scores.columns) != set(KEY + ["logistic", "without_pathway"]):
@@ -25,7 +28,8 @@ def main():
     distance = rank_and_measure(heldout, -heldout.distance, "distance")
     full = rank_and_measure(heldout, heldout.logistic, "logistic")
     ablated = rank_and_measure(heldout, heldout.without_pathway, "without_pathway")
-    ranked, _ = write_rankings([distance, full, ablated], args.out)
+    ranked, metrics = write_rankings([distance, full, ablated], args.out)
+    log_comparison(metrics, train, heldout, args.out, args.tracking_dir, "demo02_frozen_scores", K)
     first = heldout.disease_id.iloc[0]
     print(f"\n{first} top five by method")
     print(ranked.loc[ranked.disease_id.eq(first) & ranked["rank"].le(5)].to_string(index=False))

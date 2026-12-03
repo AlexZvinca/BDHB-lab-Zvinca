@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 
-from repurposing import DATA, FEATURES, load_inputs, rank_and_measure, write_rankings
+from repurposing import DATA, FEATURES, K, load_inputs, rank_and_measure, write_rankings
 
 
 def train_ranker(train_features, proxy_labels):
@@ -34,6 +34,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=DATA)
     parser.add_argument("--out", type=Path, default=Path("outputs/ex02"))
+    parser.add_argument("--tracking-dir", type=Path, default=Path("mlruns"))
     parser.add_argument("--check-input", action="store_true")
     args = parser.parse_args()
     pairs = load_inputs(args.data).pairs
@@ -44,7 +45,10 @@ def main():
         print(f"{heldout.disease_id.nunique()} held-out diseases, {len(heldout)} pairs")
         print(f"Features: {', '.join(FEATURES)}")
         return
-    write_rankings(compare_rankers(train, heldout), args.out)
+    from tracking import log_comparison
+
+    _, metrics = write_rankings(compare_rankers(train, heldout), args.out)
+    log_comparison(metrics, train, heldout, args.out, args.tracking_dir, "exercise02", K)
 
 
 if __name__ == "__main__":
