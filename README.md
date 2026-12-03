@@ -16,7 +16,7 @@
 - 07— WGCNA + Diseasome: [labs/06_wgcna](labs/06_wgcna)
 - 08 — Network Viz & GNN: [labs/07_network_viz](labs/07_network_viz)
 - 09 — Federated Learning: [labs/08_ML_flower](labs/08_ML_flower)
-- 10 — Drug Repurposing: [labs/09_repurposing](labs/09_repurposing)
+- 10 — Drug Repurposing: [practical](labs/09_repurposing) · [slides (PowerPoint)](docs/presentations/09_repurposing.pptx)
 - 11 — Integrative + Digital Twin: [labs/10_integrative](labs/10_integrative)
 - 12 — Multi‑omics + Quantum : [labs/11_multiomics](labs/11_multiomics)
 - 13 — Generative AI : [labs/12_genAI](labs/12_genAI)
